@@ -1,0 +1,42 @@
+[gd_scene format=3 uid="uid://dyj7kk7fbxbnr"]
+
+[ext_resource type="Script" uid="uid://bh847ab6845ev" path="res://terminal.gd" id="1_script"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bg"]
+bg_color = Color(0.13, 0.16, 0.2, 1)
+
+[sub_resource type="SystemFont" id="SystemFont_mono"]
+font_names = PackedStringArray("Consolas", "Courier New", "monospace")
+
+[node name="Terminal" type="PanelContainer" unique_id=824677608]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_bg")
+script = ExtResource("1_script")
+
+[node name="Margin" type="MarginContainer" parent="." unique_id=670088083]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 12
+
+[node name="VBox" type="VBoxContainer" parent="Margin" unique_id=1891948732]
+layout_mode = 2
+
+[node name="Output" type="RichTextLabel" parent="Margin/VBox" unique_id=1444667867]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_fonts/normal_font = SubResource("SystemFont_mono")
+theme_override_font_sizes/normal_font_size = 16
+bbcode_enabled = true
+scroll_following = true
+
+[node name="Input" type="LineEdit" parent="Margin/VBox" unique_id=1264106274]
+layout_mode = 2
+theme_override_fonts/font = SubResource("SystemFont_mono")
+theme_override_font_sizes/font_size = 16
+placeholder_text = "type a command, e.g. git status"
