@@ -1,0 +1,2 @@
+# Normalize line endings so Windows and Mac teammates don't create whole-file diffs
+* text=auto eol=lf

@@ -1,0 +1,8 @@
+# Godot 4 cache and import data. Rebuilt on every machine, so never commit it.
+.godot/
+
+# Android build template, if anyone ever installs one
+/android/
+
+# Exported builds belong on itch/Teams, not in the repo
+/builds/
