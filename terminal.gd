@@ -1,28 +1,39 @@
 extends PanelContainer
-## Simulated Git terminal for the git game prototype.
-## Nothing here runs real git. The "repo" is plain data we control,
+## simulated Git terminal for the git game prototype.
+## nothing here runs real git. the "repo" is plain data we control,
 ## so NPC mistakes and merge conflicts can be scripted later.
 
 const HELP_TEXT := """[b]Commands[/b]
   help                      show this list
   clear                     clear the screen
-  edit <file>               work on a file (stand-in for the coding task)
+  edit <file>               work on a file 
   git status                show staged and unstaged files
   git add <file> | .        stage one file, or everything
   git commit -m "message"   commit the staged files
+  git branch [name]         list branches, or create one
+  git checkout <branch>     switch to a branch
+  git checkout -b <branch>  create a branch and switch to it
+  git push -u origin <branch>  push a branch for the first time
+  git push                  push new commits on this branch
+  git log                   show commits on this branch
 """
 
 @onready var output: RichTextLabel = $Margin/VBox/Output
 @onready var input: LineEdit = $Margin/VBox/Input
 
-# Fake repository state. Starts with the hi-fi wireframe's task:
+# fake repository state, based on the high-fidelity wireframe.
 # the player has already edited the basket button and needs to commit it.
 var current_branch := "main"
-var branches := {"main": []}  # branch name -> Array of commit Dictionaries
+var branches := {"main": []}  
 var changed: Array[String] = ["basketButton.js"]  # edited but not staged
 var staged: Array[String] = []
+# what "origin" has seen. branch name -> how many of that branch's commits 
+# have been pushed.
+var remote := {}
+# branches that have been pushed with -u, so plain `git push` knows where to go.
+var upstream: Array[String] = []
 
-# Command history for the up/down arrow keys
+# command history for the up/down arrow keys
 var history: Array[String] = []
 var history_index := 0
 
@@ -33,7 +44,7 @@ func _ready() -> void:
 	input.grab_focus()
 	print_header()
 
-## The banner is it's own function so it doesn't get cleared
+## the banner is it's own function so it doesn't get cleared
 func print_header() -> void:
 	out("[color=#8fbcbb]MEGACORP Terminal v0.1[/color]")
 	out("Type [b]help[/b] to see available commands.\n")
@@ -41,7 +52,7 @@ func print_header() -> void:
 func out(text: String) -> void:
 	output.append_text(text + "\n")
 
-## Escape "[" so text the player types can't be read as BBCode tags.
+## escape "[" so text the player types can't be read as BBCode tags.
 ## [lb] is Godot's built-in tag for a literal left bracket.
 func esc(text: String) -> String:
 	return text.replace("[", "[lb]")
@@ -53,7 +64,7 @@ func _on_submit(line: String) -> void:
 		return
 	history.append(line)
 	history_index = history.size()  # one past the newest entry means "empty line"
-	# Echo the command in green with a "> " prompt, for style purposes
+	# echo the command in green with a "> " prompt, for style purposes
 	out("[color=#8fd18f]> %s[/color]" % esc(line))
 	# using false, so "git  status" (two spaces) will work
 	run(line.split(" ", false))
@@ -73,7 +84,7 @@ func _on_input_key(event: InputEvent) -> void:
 	input.caret_column = input.text.length()
 	input.accept_event()  # stop LineEdit also reacting to the arrow key
 
-# Command catches 
+# command catches 
 func run(args: PackedStringArray) -> void:
 	match args[0]:
 		"help":
@@ -88,8 +99,7 @@ func run(args: PackedStringArray) -> void:
 		_:
 			out("command not found: %s" % esc(args[0]))
 
-
-# Second level of matching: args[0] is now the word after "git"
+# second level of catches, args[0] is now the word after "git"
 func run_git(args: PackedStringArray) -> void:
 	if args.is_empty():
 		out("usage: git <command>. Type [b]help[/b] for the list.")
@@ -98,11 +108,13 @@ func run_git(args: PackedStringArray) -> void:
 		"status": git_status()
 		"add": git_add(args.slice(1))
 		"commit": git_commit(args.slice(1))
+		"branch": git_branch(args.slice(1))
+		"checkout", "switch": git_checkout(args.slice(1))  # two patterns, one branch
+		"push": git_push(args.slice(1))
+		"log": git_log()
 		_: out("git: '%s' is not a git command. Type [b]help[/b]." % esc(args[0]))
 
-
-# Git commands
-
+# git commands
 func fake_edit(args: PackedStringArray) -> void:
 	if args.is_empty():
 		out("usage: edit <file>")
@@ -112,7 +124,6 @@ func fake_edit(args: PackedStringArray) -> void:
 		changed.append(file)
 	out("You worked on %s." % esc(file))
 
-
 func git_status() -> void:
 	out("On branch [b]%s[/b]" % current_branch)
 	if staged.is_empty() and changed.is_empty():
@@ -120,19 +131,18 @@ func git_status() -> void:
 		return
 	if not staged.is_empty():
 		out("Changes to be committed:")
-		for f in staged:
-			out("  [color=green]%s[/color]" % esc(f))
+		for file in staged:
+			out("  [color=green]%s[/color]" % esc(file))
 	if not changed.is_empty():
 		out("Changes not staged for commit:")
-		for f in changed:
-			out("  [color=red]%s[/color]" % esc(f))
-
+		for file in changed:
+			out("  [color=red]%s[/color]" % esc(file))
 
 func git_add(paths: PackedStringArray) -> void:
 	if paths.is_empty():
 		out("Nothing specified, nothing added. Try 'git add .'")
 		return
-	# Build the list of files to stage. For "." it's a copy of `changed`,
+	# build the list of files to stage. For "." it's a copy of `changed`,
 	# because the loop below removes items from `changed`, and removing
 	# from an array while looping over that same array skips elements.
 	var targets: Array = []
@@ -150,7 +160,6 @@ func git_add(paths: PackedStringArray) -> void:
 			out("fatal: '%s' has no changes to add" % esc(path))
 	if added > 0:
 		out("changes staged")
-
 
 func git_commit(args: PackedStringArray) -> void:
 	var i := args.find("-m")
@@ -172,3 +181,100 @@ func git_commit(args: PackedStringArray) -> void:
 	staged.clear()
 	# [lb] prints a literal "[", so the line reads like real git: [main a1b2c3d] message
 	out("[lb]%s %s] %s" % [current_branch, commit.id, esc(message)])
+
+func git_branch(args: PackedStringArray) -> void:
+	if args.is_empty():
+		for b in branches:  # looping over a dictionary gives its keys
+			if b == current_branch:
+				out("* [color=green]%s[/color]" % esc(b))
+			else:
+				out("  %s" % esc(b))
+		return
+	create_branch(args[0])
+
+## returns true if the branch was created, so callers can stop on failure.
+func create_branch(branch_name: String) -> bool:
+	if branches.has(branch_name):
+		out("fatal: a branch named '%s' already exists" % esc(branch_name))
+		return false
+	# a new branch starts with the same history as the one you're on.
+	# duplicate() copies the array, so new commits on one branch don't
+	# appear on the other. The commit Dictionaries inside are shared,
+	# which is fine because a commit never changes once it's made.
+	branches[branch_name] = branches[current_branch].duplicate()
+	return true
+
+func git_checkout(args: PackedStringArray) -> void:
+	if args.is_empty():
+		out("usage: git checkout <branch>, or git checkout -b <new-branch>")
+		return
+	var target: String = args[0]
+	if target == "-b" or target == "-c":  # checkout -b and switch -c both create
+		if args.size() < 2:
+			out("usage: git checkout -b <new-branch>")
+			return
+		target = args[1]
+		if not create_branch(target):
+			return
+		out("Switched to a new branch '%s'" % esc(target))
+	elif not branches.has(target):
+		out("error: branch '%s' not found" % esc(target))
+		return
+	elif target == current_branch:
+		out("Already on '%s'" % esc(target))
+		return
+	else:
+		out("Switched to branch '%s'" % esc(target))
+	# uncommitted changes stay in `changed`/`staged` and stay with you,
+	# which is also what real git does.
+	current_branch = target
+
+func git_push(args: PackedStringArray) -> void:
+	var target := current_branch
+	var set_upstream := false
+	if not args.is_empty():
+		# accepts "-u origin <branch>", "--set-upstream origin <branch>" and "origin <branch>".
+		var rest := Array(args)
+		if rest[0] == "-u" or rest[0] == "--set-upstream":
+			set_upstream = true
+			rest.pop_front()
+		if rest.size() != 2 or rest[0] != "origin":
+			out("usage: git push -u origin <branch>")
+			return
+		target = rest[1]
+		if not branches.has(target):
+			out("error: src refspec '%s' does not match any" % esc(target))
+			return
+	elif not upstream.has(current_branch):
+		# git error, which also teaches the upstream flag.
+		out("fatal: The current branch [b]%s[/b] has no upstream branch." % esc(current_branch))
+		out("To push it for the first time, use:\n    git push -u origin %s" % esc(current_branch))
+		return
+
+	var total: int = branches[target].size()
+	var already: int = remote.get(target, 0)  # get() returns 0 if never pushed
+	if total == already:
+		out("Everything up-to-date")
+		return
+	remote[target] = total
+	if set_upstream and not upstream.has(target):
+		upstream.append(target)
+	out("changes successfully pushed")
+	if target == "main":
+		# shows a warning for commiting straight to main from game mechanics doc
+		out("[color=yellow]warning: you pushed straight to main. Work should go on a feature branch and reach main through a pull request.[/color]")
+	else:
+		out("create a pull request here: [color=#6cb6ff][u]pull request[/u][/color]")
+
+func git_log() -> void:
+	var commits: Array = branches[current_branch]
+	if commits.is_empty():
+		out("your current branch '%s' does not have any commits yet" % esc(current_branch))
+		return
+	var pushed: int = remote.get(current_branch, 0)
+	# index backwards so the newest commit prints first, like real git.
+	for idx in range(commits.size() - 1, -1, -1):
+		var c: Dictionary = commits[idx]
+		# commits beyond the pushed count only exist on this computer.
+		var tag := "" if idx < pushed else " [color=gray](not pushed)[/color]"
+		out("[color=yellow]%s[/color] %s%s" % [c.id, esc(c.message), tag])
