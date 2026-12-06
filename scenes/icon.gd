@@ -3,11 +3,14 @@ extends Button
 @export var title = "Generic Icon";
 @export var app = "generic_app";
 
+@onready var TitleLabel = $Label;
+
+
 signal app_requested(name: String);
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
-	pass # Replace with function body.
+	TitleLabel.text = title;
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
