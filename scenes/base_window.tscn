@@ -1,0 +1,22 @@
+[gd_scene format=3 uid="uid://xrek8xvcr6u8"]
+
+[ext_resource type="Script" uid="uid://bffxgjfbvp4dg" path="res://scripts/base_window.gd" id="1_onvrl"]
+
+[node name="BaseWindow" type="Panel" unique_id=1079533489]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 358.0
+offset_top = 304.0
+offset_right = -515.0
+offset_bottom = -333.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_onvrl")
+
+[node name="Title" type="Label" parent="." unique_id=1749778583]
+layout_mode = 0
+offset_left = 19.0
+offset_top = 12.0
+offset_right = 157.0
+offset_bottom = 39.0

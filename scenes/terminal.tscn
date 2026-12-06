@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://dyj7kk7fbxbnr"]
 
-[ext_resource type="Script" uid="uid://bh847ab6845ev" path="res://terminal.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://bh847ab6845ev" path="res://scripts/terminal.gd" id="1_script"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bg"]
 bg_color = Color(0.13, 0.16, 0.2, 1)
