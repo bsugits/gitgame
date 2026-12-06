@@ -15,13 +15,17 @@ compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 [application]
 
 config/name="Git Game"
-run/main_scene="res://terminal.tscn"
+run/main_scene="res://scenes/terminal.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 
 [display]
 
-window/size/viewport_width=1280
-window/size/viewport_height=720
+window/size/viewport_width=2048
+window/size/viewport_height=1242
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/godot_git/plugin.cfg")
 
 [rendering]
 
