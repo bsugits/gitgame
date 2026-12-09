@@ -7,16 +7,18 @@ class_name BaseWindow
 @export var content_scene: PackedScene;
 @onready var content: Control = %Content;
 
-@onready var TitleLabel := %Title;
-
 @onready var bar: Control = $Bar;
+@onready var title_label := %Title;
+@onready var close_button := %Close;
+
 var dragging := false;
 var drag_offset := Vector2.ZERO;
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
-	TitleLabel.text = title;
+	title_label.text = title;
 	bar.gui_input.connect(_on_bar_gui_input);
+	close_button.gui_input.connect(_on_close_gui_input);
 	if content_scene:
 		set_content(content_scene.instantiate())
 
@@ -33,6 +35,10 @@ func _on_bar_gui_input(event: InputEvent):
 			move_to_front()
 	elif event is InputEventMouseMotion and dragging:
 		global_position = get_global_mouse_position() - drag_offset;
+
+func _on_close_gui_input(event: InputEvent):
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		queue_free();
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventMouseButton \
