@@ -1,0 +1,58 @@
+[gd_scene format=3 uid="uid://xrek8xvcr6u8"]
+
+[ext_resource type="Script" uid="uid://bffxgjfbvp4dg" path="res://scripts/base_window.gd" id="1_onvrl"]
+
+[node name="BaseWindow" type="Panel" unique_id=1079533489]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 358.0
+offset_top = 304.0
+offset_right = -515.0
+offset_bottom = -333.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_onvrl")
+
+[node name="Bar" type="Panel" parent="." unique_id=1460567665]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 44.0
+grow_horizontal = 2
+
+[node name="Title" type="Label" parent="Bar" unique_id=1749778583]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_top = -13.5
+offset_right = 138.0
+offset_bottom = 13.5
+grow_vertical = 2
+text = "Window Title"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Close" type="ColorRect" parent="Bar" unique_id=2039692239]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 11
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -51.0
+grow_horizontal = 0
+grow_vertical = 2
+color = Color(0.8977666, 0.12391642, 0.09041742, 1)
+
+[node name="Content" type="MarginContainer" parent="." unique_id=1922455322]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 42.0
+grow_horizontal = 2
+grow_vertical = 2

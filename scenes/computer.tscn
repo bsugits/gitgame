@@ -1,0 +1,51 @@
+[gd_scene format=3 uid="uid://cptt6ikvboclf"]
+
+[ext_resource type="Script" uid="uid://dmrhkdgee7s48" path="res://scenes/computer.gd" id="1_8pqrt"]
+[ext_resource type="Texture2D" uid="uid://b1o37a8j3cyvx" path="res://assets/computerBG.png" id="1_om4aa"]
+[ext_resource type="PackedScene" uid="uid://dpa5q6j3ecxbe" path="res://scenes/icon.tscn" id="3_7ikar"]
+[ext_resource type="PackedScene" uid="uid://dyj7kk7fbxbnr" path="res://scenes/terminal.tscn" id="4_tjrug"]
+
+[node name="Computer" type="Control" unique_id=767999198]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_8pqrt")
+metadata/_edit_use_anchors_ = true
+
+[node name="BG" type="TextureRect" parent="." unique_id=543470644]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("1_om4aa")
+
+[node name="Generic" parent="." unique_id=1071409760 instance=ExtResource("3_7ikar")]
+layout_mode = 0
+offset_left = 69.0
+offset_top = 53.0
+offset_right = 245.0
+offset_bottom = 203.0
+
+[node name="Computer" parent="." unique_id=868966990 instance=ExtResource("3_7ikar")]
+layout_mode = 0
+offset_left = 70.0
+offset_top = 225.0
+offset_right = 246.0
+offset_bottom = 375.0
+title = "Terminal"
+app = "terminal"
+content = ExtResource("4_tjrug")
+
+[node name="Repository" parent="." unique_id=245047835 instance=ExtResource("3_7ikar")]
+layout_mode = 0
+offset_left = 70.0
+offset_top = 394.0
+offset_right = 246.0
+offset_bottom = 544.0
+title = "Repository"
+app = "repo"
