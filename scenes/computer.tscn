@@ -38,3 +38,12 @@ offset_right = 246.0
 offset_bottom = 375.0
 title = "Terminal"
 app = "terminal"
+
+[node name="Icon3" parent="." unique_id=245047835 instance=ExtResource("3_7ikar")]
+layout_mode = 0
+offset_left = 70.0
+offset_top = 394.0
+offset_right = 246.0
+offset_bottom = 544.0
+title = "Repository"
+app = "repo"

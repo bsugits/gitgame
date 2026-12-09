@@ -20,5 +20,7 @@ func _open_app(app: String):
 			window.title = "Terminal"
 		"generic_app":
 			window.title = "Generic App"
+		"repo":
+			window.title = "Repository"
 	
 	$".".add_child(window);
