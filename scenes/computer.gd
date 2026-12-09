@@ -1,10 +1,12 @@
-extends Control
+extends Control	
 
 var win: PackedScene = preload("res://scenes/base_window.tscn");
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
-	$Icon.app_requested.connect(_open_app);
+	for app: Node in get_children():
+		if is_instance_of(app, Icon):
+			app.app_requested.connect(_open_app);
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
@@ -12,8 +14,11 @@ func _process(delta: float) -> void:
 
 func _open_app(app: String):
 	var window = win.instantiate() as BaseWindow;
+	print("received %s" % app)
 	match app:
 		"terminal":
 			window.title = "Terminal"
-			$".".add_child(window);
-			print("hello")
+		"generic_app":
+			window.title = "Generic App"
+	
+	$".".add_child(window);

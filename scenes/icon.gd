@@ -1,10 +1,10 @@
 extends Button
+class_name Icon
 
 @export var title = "Generic Icon";
 @export var app = "generic_app";
 
 @onready var TitleLabel = $Label;
-
 
 signal app_requested(name: String);
 
@@ -18,5 +18,6 @@ func _process(delta: float) -> void:
 	
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.double_click and event.button_index == MOUSE_BUTTON_LEFT:
-		app_requested.emit("terminal")
+		app_requested.emit(app)
+		print("emitted %s" % app)
 		accept_event()
