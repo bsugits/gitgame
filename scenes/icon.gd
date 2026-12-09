@@ -4,13 +4,13 @@ class_name Icon
 @export var title := "Generic Icon";
 @export var content: PackedScene;
 
-@onready var TitleLabel := $Label;
+@onready var title_label := $Label;
 
 signal app_requested(title: String, content: PackedScene);
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
-	TitleLabel.text = title;
+	title_label.text = title;
 
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton \
