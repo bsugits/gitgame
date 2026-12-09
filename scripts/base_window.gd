@@ -5,7 +5,7 @@ class_name BaseWindow
 @export var title := "Generic Window";
 
 @export var content_scene: PackedScene;
-@onready var content: Control = %Control;
+@onready var content: Control = %Content;
 
 @onready var TitleLabel := %Title;
 
@@ -34,7 +34,11 @@ func _on_bar_gui_input(event: InputEvent):
 	elif event is InputEventMouseMotion and dragging:
 		global_position = get_global_mouse_position() - drag_offset;
 
-func _gui_input(event: InputEvent):
-	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
-		move_to_front()
+func _input(event: InputEvent) -> void:
+	if event is InputEventMouseButton \
+			and event.pressed \
+			and event.button_index == MOUSE_BUTTON_LEFT:
+		var hovered := get_viewport().gui_get_hovered_control()
+		if hovered and (hovered == self or is_ancestor_of(hovered)):
+			move_to_front()
 		

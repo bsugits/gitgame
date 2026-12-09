@@ -35,7 +35,7 @@ text = "Window Title"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Control" type="MarginContainer" parent="." unique_id=1922455322]
+[node name="Content" type="MarginContainer" parent="." unique_id=1922455322]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
