@@ -12,15 +12,8 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	pass
 
-func _open_app(app: String):
+func _open_app(title: String, content: PackedScene):
 	var window = win.instantiate() as BaseWindow;
-	print("received %s" % app)
-	match app:
-		"terminal":
-			window.title = "Terminal"
-		"generic_app":
-			window.title = "Generic App"
-		"repo":
-			window.title = "Repository"
-	
+	window.title = title;
+	window.content_scene = content;
 	$".".add_child(window);

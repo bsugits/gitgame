@@ -2,18 +2,29 @@ extends Control
 class_name BaseWindow
 
 # exports
-@export var title = "Generic Window";
-@onready var TitleLabel = $Title;
+@export var title := "Generic Window";
+
+@export var content_scene: PackedScene;
+@onready var content: Control = %Control;
+
+@onready var TitleLabel := %Title;
 
 @onready var bar: Control = $Bar;
-var dragging = false;
-var drag_offset = Vector2.ZERO;
+var dragging := false;
+var drag_offset := Vector2.ZERO;
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	TitleLabel.text = title;
 	bar.gui_input.connect(_on_bar_gui_input);
-	
+	if content_scene:
+		set_content(content_scene.instantiate())
+
+func set_content(node: Control) -> void:
+	for c in content.get_children():
+		c.queue_free()
+	content.add_child(node)
+
 func _on_bar_gui_input(event: InputEvent):
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		dragging = event.pressed;
