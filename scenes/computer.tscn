@@ -5,6 +5,8 @@
 [ext_resource type="PackedScene" uid="uid://dpa5q6j3ecxbe" path="res://scenes/icon.tscn" id="3_7ikar"]
 [ext_resource type="PackedScene" uid="uid://dyj7kk7fbxbnr" path="res://scenes/apps/terminal.tscn" id="4_tjrug"]
 [ext_resource type="PackedScene" uid="uid://cykdg3sjvjmg4" path="res://scenes/apps/notes.tscn" id="5_uiul0"]
+[ext_resource type="Texture2D" uid="uid://g8u2bbbgp1gd" path="res://assets/icons/separated-items/itchio-pxl-retro-computer-icons-set-110-item24.png" id="5_ur38h"]
+[ext_resource type="Texture2D" uid="uid://vxu0dwf1vvhr" path="res://assets/icons/separated-items/itchio-pxl-retro-computer-icons-set-110-item34.png" id="7_k4214"]
 
 [node name="Computer" type="Control" unique_id=767999198]
 layout_mode = 3
@@ -48,6 +50,7 @@ offset_top = 394.0
 offset_right = 246.0
 offset_bottom = 544.0
 title = "Repository"
+ico = ExtResource("5_ur38h")
 
 [node name="Notes" parent="." unique_id=330399194 instance=ExtResource("3_7ikar")]
 layout_mode = 0
@@ -57,3 +60,4 @@ offset_right = 246.0
 offset_bottom = 713.0
 title = "Notes"
 content = ExtResource("5_uiul0")
+ico = ExtResource("7_k4214")
