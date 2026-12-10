@@ -10,6 +10,7 @@ const NOTES := [
 	["git switch <branch>", "To switch to an existing branch."],
 	["git switch -c <branch>", "To create and switch to a new branch."],
 	["edit <file>", "To open a file to make changes."],
+	["git diff", "To view changes made to files."],
 	["git add .", "To stage all changes in the current directory."],
 	["git commit -m \"message\"", "To commit changes with a message."],
 	["git push", "To upload commits to the remote repository."],
