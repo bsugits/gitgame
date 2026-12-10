@@ -16,6 +16,8 @@ const HELP_TEXT := """[b]Commands[/b]
   git push -u origin <branch>  push a branch for the first time
   git push                  push new commits on this branch
   git log                   show commits on this branch
+  git diff                  show changes that aren't staged yet
+  git diff --staged         show changes that are staged
 """
 
 @onready var output: RichTextLabel = $Margin/VBox/Output
@@ -128,6 +130,7 @@ func run_git(args: PackedStringArray) -> void:
 		"checkout", "switch": git_checkout(args.slice(1))  # two patterns, one branch
 		"push": git_push(args.slice(1))
 		"log": git_log()
+		"diff": git_diff(args.slice(1))
 		_: out("git: '%s' is not a git command. Type [b]help[/b]." % esc(args[0]))
 
 # git commands
@@ -301,3 +304,31 @@ func git_log() -> void:
 		# commits beyond the pushed count only exist on this computer.
 		var tag := "" if idx < pushed else " [color=gray](not pushed)[/color]"
 		out("[color=yellow]%s[/color] %s%s" % [c.id, esc(c.message), tag])
+
+func git_diff(args: PackedStringArray) -> void:
+	# plain diff shows unstaged files, --staged (or --cached) shows staged ones
+	var show_staged := args.has("--staged") or args.has("--cached")
+	var files: Array[String] = staged if show_staged else changed
+	if files.is_empty():
+		if not show_staged and not staged.is_empty():
+			out("[color=gray]no unstaged changes, try git diff --staged[/color]")
+		return
+	for file in files:
+		diff_file(file)
+
+## prints one file's changes, red for removed lines and green for added
+func diff_file(file: String) -> void:
+	var before: Array = base.get(file, [])
+	var after: Array = working.get(file, [])
+	out("[b]diff --git a/%s b/%s[/b]" % [esc(file), esc(file)])
+	# compares line by line
+	for i in range(maxi(before.size(), after.size())):
+		var has_old := i < before.size()
+		var has_new := i < after.size()
+		if has_old and has_new and before[i] == after[i]:
+			out("[color=gray]  %s[/color]" % esc(before[i]))
+		else:
+			if has_old:
+				out("[color=red]- %s[/color]" % esc(before[i]))
+			if has_new:
+				out("[color=green]+ %s[/color]" % esc(after[i]))
