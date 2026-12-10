@@ -27,6 +27,22 @@ var current_branch := "main"
 var branches := {"main": []}  
 var changed: Array[String] = ["basketButton.js"]  # edited but not staged
 var staged: Array[String] = []
+# file contents for git diff, each file is an array of lines.
+# base is the last committed version, working is what the file looks like now
+var base := {
+	"basketButton.js": [
+		"function basketButton() {",
+		"  return <button className=\"primary\">add to basket</button>",
+		"}",
+	],
+}
+var working := {
+	"basketButton.js": [
+		"function basketButton() {",
+		"  return <button className=\"primary\">add to basket but cool</button>",
+		"}",
+	],
+}
 # what "origin" has seen. branch name -> how many of that branch's commits 
 # have been pushed.
 var remote := {}
@@ -120,6 +136,10 @@ func fake_edit(args: PackedStringArray) -> void:
 		out("usage: edit <file>")
 		return
 	var file: String = args[0]
+	# adds a line so the file actually changes. new files start empty
+	var lines: Array = working.get(file, [])
+	lines.append("// edited")
+	working[file] = lines
 	if not changed.has(file) and not staged.has(file):
 		changed.append(file)
 	out("You worked on %s." % esc(file))
@@ -178,6 +198,9 @@ func git_commit(args: PackedStringArray) -> void:
 		"files": staged.duplicate(),
 	}
 	branches[current_branch].append(commit)
+	# committed files become the new base, so diff starts from here next time
+	for file in staged:
+		base[file] = working.get(file, []).duplicate()
 	staged.clear()
 	# [lb] prints a literal "[", so the line reads like real git: [main a1b2c3d] message
 	out("[lb]%s %s] %s" % [current_branch, commit.id, esc(message)])
