@@ -9,12 +9,16 @@ const NOTES := [
 	["git branch <name>", "To create a new branch."],
 	["git switch <branch>", "To switch to an existing branch."],
 	["git switch -c <branch>", "To create and switch to a new branch."],
+	["git checkout <branch>", "An older way to switch branches, same as git switch."],
 	["edit <file>", "To open a file to make changes."],
 	["git diff", "To view changes made to files."],
 	["git add .", "To stage all changes in the current directory."],
+	["git diff --staged", "To view staged changes before committing."],
 	["git commit -m \"message\"", "To commit changes with a message."],
+	["git log", "To view the commit history of the current branch."],
 	["git push", "To upload commits to the remote repository."],
 	["git push -u origin <branch>", "To push a new branch and set its upstream."],
+	["clear", "To clear the terminal screen."],
 ]
 
 const TEXT_COLOUR := Color(0.11, 0.16, 0.23)
