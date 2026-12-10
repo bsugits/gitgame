@@ -1,0 +1,33 @@
+[gd_scene format=3 uid="uid://cykdg3sjvjmg4"]
+
+[ext_resource type="Script" uid="uid://cqeewdvgw0nxk" path="res://scripts/notes.gd" id="1_notes"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bg"]
+bg_color = Color(0.82, 0.92, 0.98, 1)
+
+[node name="Notes" type="PanelContainer" unique_id=1318595685]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_bg")
+script = ExtResource("1_notes")
+
+[node name="Margin" type="MarginContainer" parent="." unique_id=1263533833]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 12
+
+[node name="Scroll" type="ScrollContainer" parent="Margin" unique_id=753995279]
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="Grid" type="GridContainer" parent="Margin/Scroll" unique_id=2073073001]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 24
+theme_override_constants/v_separation = 6
+columns = 2
