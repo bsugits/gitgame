@@ -3,23 +3,6 @@ extends PanelContainer
 ## nothing here runs real git. the "repo" is plain data we control,
 ## so NPC mistakes and merge conflicts can be scripted later.
 
-const HELP_TEXT := """[b]Commands[/b]
-  help                      show this list
-  clear                     clear the screen
-  edit <file>               work on a file 
-  git status                show staged and unstaged files
-  git add <file> | .        stage one file, or everything
-  git commit -m "message"   commit the staged files
-  git branch [name]         list branches, or create one
-  git checkout <branch>     switch to a branch
-  git checkout -b <branch>  create a branch and switch to it
-  git push -u origin <branch>  push a branch for the first time
-  git push                  push new commits on this branch
-  git log                   show commits on this branch
-  git diff                  show changes that aren't staged yet
-  git diff --staged         show changes that are staged
-"""
-
 @onready var output: RichTextLabel = $Margin/VBox/Output
 @onready var input: LineEdit = $Margin/VBox/Input
 
@@ -65,7 +48,7 @@ func _ready() -> void:
 ## the banner is it's own function so it doesn't get cleared
 func print_header() -> void:
 	out("[color=#8fbcbb]MEGACORP Terminal v0.1[/color]")
-	out("Type [b]help[/b] to see available commands.\n")
+	out("Check the [b]Notes[/b] app for available commands.\n")
 
 func out(text: String) -> void:
 	output.append_text(text + "\n")
@@ -106,7 +89,8 @@ func _on_input_key(event: InputEvent) -> void:
 func run(args: PackedStringArray) -> void:
 	match args[0]:
 		"help":
-			out(HELP_TEXT)
+			# the command list lives in the notes app now
+			out("open the [b]Notes[/b] app on the desktop for a list of commands")
 		"clear":
 			output.clear()
 			print_header()
@@ -120,7 +104,7 @@ func run(args: PackedStringArray) -> void:
 # second level of catches, args[0] is now the word after "git"
 func run_git(args: PackedStringArray) -> void:
 	if args.is_empty():
-		out("usage: git <command>. Type [b]help[/b] for the list.")
+		out("usage: git <command>. Check the [b]Notes[/b] app for the list.")
 		return
 	match args[0]:
 		"status": git_status()
@@ -131,7 +115,7 @@ func run_git(args: PackedStringArray) -> void:
 		"push": git_push(args.slice(1))
 		"log": git_log()
 		"diff": git_diff(args.slice(1))
-		_: out("git: '%s' is not a git command. Type [b]help[/b]." % esc(args[0]))
+		_: out("git: '%s' is not a git command. Check the [b]Notes[/b] app." % esc(args[0]))
 
 # git commands
 func fake_edit(args: PackedStringArray) -> void:
