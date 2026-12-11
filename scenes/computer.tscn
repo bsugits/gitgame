@@ -3,7 +3,9 @@
 [ext_resource type="Script" uid="uid://dmrhkdgee7s48" path="res://scenes/computer.gd" id="1_8pqrt"]
 [ext_resource type="Texture2D" uid="uid://b1o37a8j3cyvx" path="res://assets/computerBG.png" id="1_om4aa"]
 [ext_resource type="PackedScene" uid="uid://dpa5q6j3ecxbe" path="res://scenes/icon.tscn" id="3_7ikar"]
+[ext_resource type="PackedScene" uid="uid://boto05grnv5ms" path="res://scenes/apps/tasks.tscn" id="4_o4fko"]
 [ext_resource type="PackedScene" uid="uid://dyj7kk7fbxbnr" path="res://scenes/apps/terminal.tscn" id="4_tjrug"]
+[ext_resource type="Texture2D" uid="uid://dvmiwqivln7mo" path="res://assets/icons/separated-items/itchio-pxl-retro-computer-icons-set-110-item36.png" id="5_88chw"]
 [ext_resource type="PackedScene" uid="uid://cykdg3sjvjmg4" path="res://scenes/apps/notes.tscn" id="5_uiul0"]
 [ext_resource type="Texture2D" uid="uid://g8u2bbbgp1gd" path="res://assets/icons/separated-items/itchio-pxl-retro-computer-icons-set-110-item24.png" id="5_ur38h"]
 [ext_resource type="Texture2D" uid="uid://vxu0dwf1vvhr" path="res://assets/icons/separated-items/itchio-pxl-retro-computer-icons-set-110-item34.png" id="7_k4214"]
@@ -33,6 +35,9 @@ offset_left = 69.0
 offset_top = 53.0
 offset_right = 245.0
 offset_bottom = 203.0
+title = "Tasks"
+content = ExtResource("4_o4fko")
+ico = ExtResource("5_88chw")
 
 [node name="Computer" parent="." unique_id=868966990 instance=ExtResource("3_7ikar")]
 layout_mode = 0
