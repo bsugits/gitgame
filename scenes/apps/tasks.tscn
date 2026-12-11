@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://byoleqikn32to" path="res://scripts/tasks.gd" id="1_ylhfk"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bg"]
-bg_color = Color(0.82, 0.92, 0.98, 1)
+bg_color = Color(0.95784086, 0.98039216, 0.586477, 1)
 
 [node name="Tasks" type="PanelContainer" unique_id=1318595685]
 anchors_preset = 15
