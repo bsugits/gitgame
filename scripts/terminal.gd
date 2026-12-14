@@ -3,21 +3,6 @@ extends PanelContainer
 ## nothing here runs real git. the "repo" is plain data we control,
 ## so NPC mistakes and merge conflicts can be scripted later.
 
-const HELP_TEXT := """[b]Commands[/b]
-  help                      show this list
-  clear                     clear the screen
-  edit <file>               work on a file 
-  git status                show staged and unstaged files
-  git add <file> | .        stage one file, or everything
-  git commit -m "message"   commit the staged files
-  git branch [name]         list branches, or create one
-  git checkout <branch>     switch to a branch
-  git checkout -b <branch>  create a branch and switch to it
-  git push -u origin <branch>  push a branch for the first time
-  git push                  push new commits on this branch
-  git log                   show commits on this branch
-"""
-
 @onready var output: RichTextLabel = $Margin/VBox/Output
 @onready var input: LineEdit = $Margin/VBox/Input
 
@@ -27,6 +12,22 @@ var current_branch := "main"
 var branches := {"main": []}  
 var changed: Array[String] = ["basketButton.js"]  # edited but not staged
 var staged: Array[String] = []
+# file contents for git diff, each file is an array of lines.
+# base is the last committed version, working is what the file looks like now
+var base := {
+	"basketButton.js": [
+		"function basketButton() {",
+		"  return <button className=\"primary\">add to basket</button>",
+		"}",
+	],
+}
+var working := {
+	"basketButton.js": [
+		"function basketButton() {",
+		"  return <button className=\"primary\">add to basket but cool</button>",
+		"}",
+	],
+}
 # what "origin" has seen. branch name -> how many of that branch's commits 
 # have been pushed.
 var remote := {}
@@ -47,7 +48,7 @@ func _ready() -> void:
 ## the banner is it's own function so it doesn't get cleared
 func print_header() -> void:
 	out("[color=#8fbcbb]MEGACORP Terminal v0.1[/color]")
-	out("Type [b]help[/b] to see available commands.\n")
+	out("Check the [b]Notes[/b] app for available commands.\n")
 
 func out(text: String) -> void:
 	output.append_text(text + "\n")
@@ -88,7 +89,8 @@ func _on_input_key(event: InputEvent) -> void:
 func run(args: PackedStringArray) -> void:
 	match args[0]:
 		"help":
-			out(HELP_TEXT)
+			# the command list lives in the notes app now
+			out("open the [b]Notes[/b] app on the desktop for a list of commands")
 		"clear":
 			output.clear()
 			print_header()
@@ -102,7 +104,7 @@ func run(args: PackedStringArray) -> void:
 # second level of catches, args[0] is now the word after "git"
 func run_git(args: PackedStringArray) -> void:
 	if args.is_empty():
-		out("usage: git <command>. Type [b]help[/b] for the list.")
+		out("usage: git <command>. Check the [b]Notes[/b] app for the list.")
 		return
 	match args[0]:
 		"status": git_status()
@@ -112,7 +114,8 @@ func run_git(args: PackedStringArray) -> void:
 		"checkout", "switch": git_checkout(args.slice(1))  # two patterns, one branch
 		"push": git_push(args.slice(1))
 		"log": git_log()
-		_: out("git: '%s' is not a git command. Type [b]help[/b]." % esc(args[0]))
+		"diff": git_diff(args.slice(1))
+		_: out("git: '%s' is not a git command. Check the [b]Notes[/b] app." % esc(args[0]))
 
 # git commands
 func fake_edit(args: PackedStringArray) -> void:
@@ -120,6 +123,10 @@ func fake_edit(args: PackedStringArray) -> void:
 		out("usage: edit <file>")
 		return
 	var file: String = args[0]
+	# adds a line so the file actually changes. new files start empty
+	var lines: Array = working.get(file, [])
+	lines.append("// edited")
+	working[file] = lines
 	if not changed.has(file) and not staged.has(file):
 		changed.append(file)
 	out("You worked on %s." % esc(file))
@@ -178,6 +185,9 @@ func git_commit(args: PackedStringArray) -> void:
 		"files": staged.duplicate(),
 	}
 	branches[current_branch].append(commit)
+	# committed files become the new base, so diff starts from here next time
+	for file in staged:
+		base[file] = working.get(file, []).duplicate()
 	staged.clear()
 	# [lb] prints a literal "[", so the line reads like real git: [main a1b2c3d] message
 	out("[lb]%s %s] %s" % [current_branch, commit.id, esc(message)])
@@ -278,3 +288,31 @@ func git_log() -> void:
 		# commits beyond the pushed count only exist on this computer.
 		var tag := "" if idx < pushed else " [color=gray](not pushed)[/color]"
 		out("[color=yellow]%s[/color] %s%s" % [c.id, esc(c.message), tag])
+
+func git_diff(args: PackedStringArray) -> void:
+	# plain diff shows unstaged files, --staged (or --cached) shows staged ones
+	var show_staged := args.has("--staged") or args.has("--cached")
+	var files: Array[String] = staged if show_staged else changed
+	if files.is_empty():
+		if not show_staged and not staged.is_empty():
+			out("[color=gray]no unstaged changes, try git diff --staged[/color]")
+		return
+	for file in files:
+		diff_file(file)
+
+## prints one file's changes, red for removed lines and green for added
+func diff_file(file: String) -> void:
+	var before: Array = base.get(file, [])
+	var after: Array = working.get(file, [])
+	out("[b]diff --git a/%s b/%s[/b]" % [esc(file), esc(file)])
+	# compares line by line
+	for i in range(maxi(before.size(), after.size())):
+		var has_old := i < before.size()
+		var has_new := i < after.size()
+		if has_old and has_new and before[i] == after[i]:
+			out("[color=gray]  %s[/color]" % esc(before[i]))
+		else:
+			if has_old:
+				out("[color=red]- %s[/color]" % esc(before[i]))
+			if has_new:
+				out("[color=green]+ %s[/color]" % esc(after[i]))
