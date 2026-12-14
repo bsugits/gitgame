@@ -1,0 +1,71 @@
+# Builds Git Game (TheGits) for Windows on every push to main.
+# All export settings (icon, metadata, embedded PCK, exclude filters)
+# come from export_presets.cfg -- keep that file committed.
+
+trigger:
+  branches:
+    include: [main]
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  GODOT_VERSION: '4.7.2'          
+  GODOT_RELEASE: 'stable'
+  EXPORT_PRESET: 'Windows Desktop'
+  EXPORT_NAME: 'GitGame.exe'
+
+steps:
+  - checkout: self
+    lfs: false
+
+  - script: |
+      set -e
+      V=${GODOT_VERSION}-${GODOT_RELEASE}
+      wget -q https://github.com/godotengine/godot/releases/download/$V/Godot_v${V}_linux.x86_64.zip
+      wget -q https://github.com/godotengine/godot/releases/download/$V/Godot_v${V}_export_templates.tpz
+      unzip -q Godot_v${V}_linux.x86_64.zip
+      mv Godot_v${V}_linux.x86_64 godot
+      chmod +x godot
+
+      TPL=~/.local/share/godot/export_templates/${GODOT_VERSION}.${GODOT_RELEASE}
+      mkdir -p "$TPL"
+      unzip -q Godot_v${V}_export_templates.tpz
+      mv templates/* "$TPL"/
+    displayName: Install Godot + export templates
+
+  - script: |
+      set -e
+      mkdir -p build
+      ./godot --headless --import || true
+      ./godot --headless --export-release "$(EXPORT_PRESET)" "build/$(EXPORT_NAME)" 2>&1 | tee export.log
+      test -f "build/$(EXPORT_NAME)" || { echo "##vso[task.logissue type=error]Export produced no exe"; exit 1; }
+      if grep -qi "modify resources\|rcedit" export.log; then
+        echo "##vso[task.logissue type=warning]Icon/metadata may not have been applied - check export.log or switch to a windows-latest agent"
+      fi
+    displayName: Export game
+
+  # Embed PCK is on, so the exe is the whole game. Zip it with the readme for markers.
+  - script: |
+      set -e
+      mkdir -p package
+      cp "build/$(EXPORT_NAME)" package/
+      for f in README.md README.txt readme.md; do
+        [ -f "$f" ] && cp "$f" package/ && break
+      done
+      true
+    displayName: Stage package
+
+  - task: ArchiveFiles@2
+    inputs:
+      rootFolderOrFile: package
+      includeRootFolder: false
+      archiveType: zip
+      archiveFile: '$(Build.ArtifactStagingDirectory)/GitGame-windows-$(Build.BuildNumber).zip'
+    displayName: Zip build
+
+  - task: PublishPipelineArtifact@1
+    inputs:
+      targetPath: '$(Build.ArtifactStagingDirectory)'
+      artifact: game-windows
+    displayName: Publish artifact
