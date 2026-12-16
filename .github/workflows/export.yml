@@ -2,15 +2,20 @@
 # Put this at .github/workflows/export.yml
 # All export settings come from export_presets.cfg -- keep it committed.
 
+# AI ACKNOWLEDGEMENT
+#   This workflow (and azure-pipelines.yml) was drafted with Claude
+#   (Anthropic, https://claude.ai), December 2026, then configured and tested
+#   by the team. Full acknowledgement and reference in the POC Document.
+
 name: Export game
 
 on:
   push:
     branches: [main]
-  workflow_dispatch:            # adds a manual "Run workflow" button
+  workflow_dispatch:            
 
 env:
-  GODOT_VERSION: '4.7.2'        # must match your editor exactly (Help -> About)
+  GODOT_VERSION: '4.7.2'        
   GODOT_RELEASE: 'stable'
   EXPORT_PRESET: 'Windows Desktop'
   EXPORT_NAME: 'GitGame.exe'
@@ -21,7 +26,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          lfs: true             # remove if the repo doesn't use Git LFS
+          lfs: false
 
       - name: Install Godot + export templates
         run: |
