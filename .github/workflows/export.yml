@@ -1,0 +1,65 @@
+# GitHub Actions version of azure-pipelines.yml
+# Put this at .github/workflows/export.yml
+# All export settings come from export_presets.cfg -- keep it committed.
+
+name: Export game
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:            # adds a manual "Run workflow" button
+
+env:
+  GODOT_VERSION: '4.7.2'        # must match your editor exactly (Help -> About)
+  GODOT_RELEASE: 'stable'
+  EXPORT_PRESET: 'Windows Desktop'
+  EXPORT_NAME: 'GitGame.exe'
+
+jobs:
+  export-windows:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true             # remove if the repo doesn't use Git LFS
+
+      - name: Install Godot + export templates
+        run: |
+          set -e
+          V=${GODOT_VERSION}-${GODOT_RELEASE}
+          wget -q https://github.com/godotengine/godot/releases/download/$V/Godot_v${V}_linux.x86_64.zip
+          wget -q https://github.com/godotengine/godot/releases/download/$V/Godot_v${V}_export_templates.tpz
+          unzip -q Godot_v${V}_linux.x86_64.zip
+          mv Godot_v${V}_linux.x86_64 godot
+          chmod +x godot
+
+          TPL=~/.local/share/godot/export_templates/${GODOT_VERSION}.${GODOT_RELEASE}
+          mkdir -p "$TPL"
+          unzip -q Godot_v${V}_export_templates.tpz
+          mv templates/* "$TPL"/
+
+      - name: Export game
+        run: |
+          set -e
+          mkdir -p build
+          ./godot --headless --import || true
+          ./godot --headless --export-release "$EXPORT_PRESET" "build/$EXPORT_NAME" 2>&1 | tee export.log
+          test -f "build/$EXPORT_NAME" || { echo "::error::Export produced no exe"; exit 1; }
+          if grep -qi "modify resources\|rcedit" export.log; then
+            echo "::warning::Icon/metadata may not have been applied - check export.log or switch to windows-latest"
+          fi
+
+      - name: Stage package
+        run: |
+          mkdir -p package
+          cp "build/$EXPORT_NAME" package/
+          for f in README.md README.txt readme.md; do
+            [ -f "$f" ] && cp "$f" package/ && break
+          done
+          true
+
+      # upload-artifact zips it for you on download
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GitGame-windows-${{ github.run_number }}
+          path: package/
